@@ -1,0 +1,79 @@
+# Paste a list. Get the answer.
+
+32 ready data tools on one page: **[open the site](https://ahmedabousoliman8-eng.github.io/data-tools/)**
+
+Each tool has its own site with a sample result and the price. For example, you can:
+
+- Verify a US company before you pay it
+- Check Saudi and Egyptian e-invoices before you send them
+- Turn an Arabic PDF into a working Excel file
+- Get warned before an SSL certificate expires
+
+[![Data tools home page](preview.png)](https://ahmedabousoliman8-eng.github.io/data-tools/)
+
+## Check a company or carrier
+
+| Tool | What it does |
+|---|---|
+| [Carrier Fraud Check](https://ahmedabousoliman8-eng.github.io/data-tools/carrier-fraud-check/) | Know who is hauling before you hand over the load |
+| [Carrier Watchlist](https://ahmedabousoliman8-eng.github.io/data-tools/carrier-watchlist/) | Your whole carrier list, watched every day |
+| [US Company KYB Report](https://ahmedabousoliman8-eng.github.io/data-tools/us-company-kyb-report/) | Verify a US company before you pay it |
+| [US Entity Search](https://ahmedabousoliman8-eng.github.io/data-tools/us-business-entity-search/) | One company name, nine official registries |
+| [Colorado Business Search](https://ahmedabousoliman8-eng.github.io/data-tools/colorado-business-search/) | Look up Colorado companies in bulk |
+| [Website Contact Scraper](https://ahmedabousoliman8-eng.github.io/data-tools/website-contact-scraper/) | A list of websites in, their contacts out |
+
+## Find new customers
+
+| Tool | What it does |
+|---|---|
+| [New Business Leads](https://ahmedabousoliman8-eng.github.io/data-tools/us-new-business-leads/) | Meet new companies in their first week |
+| [Texas New Business Leads](https://ahmedabousoliman8-eng.github.io/data-tools/texas-new-business-leads/) | New Texas companies, straight from the state |
+| [Texas New Store Openings](https://ahmedabousoliman8-eng.github.io/data-tools/texas-new-store-openings/) | Find the store before it opens |
+| [New Bars & Restaurants](https://ahmedabousoliman8-eng.github.io/data-tools/new-bar-restaurant-leads/) | New bars and restaurants, from the licence application |
+| [Building Permits Leads](https://ahmedabousoliman8-eng.github.io/data-tools/building-permits-leads/) | Every new permit is a job somebody won |
+| [Truck Insurance Leads](https://ahmedabousoliman8-eng.github.io/data-tools/trucking-insurance-leads/) | Truckers who need a policy now |
+| [Contractor Insurance Leads](https://ahmedabousoliman8-eng.github.io/data-tools/contractor-insurance-leads/) | Know the renewal date before you call |
+| [Hiring Signals](https://ahmedabousoliman8-eng.github.io/data-tools/hiring-signals/) | A job post tells you what they will buy next |
+
+## Win government work
+
+| Tool | What it does |
+|---|---|
+| [US Federal Contracts](https://ahmedabousoliman8-eng.github.io/data-tools/us-federal-contract-opportunities/) | Federal contracts you can still bid on |
+| [UAE Government Tenders](https://ahmedabousoliman8-eng.github.io/data-tools/uae-government-tenders/) | Dubai and federal tenders in one list |
+| [Georgia Government Tenders](https://ahmedabousoliman8-eng.github.io/data-tools/georgia-government-tenders/) | Public tenders from Georgia, in clear English fields |
+
+## Invoices and banking
+
+| Tool | What it does |
+|---|---|
+| [ZATCA E-Invoice Checker](https://ahmedabousoliman8-eng.github.io/data-tools/zatca-invoice-checker/) | Check Saudi invoices before the auditor does |
+| [ZATCA QR Generator](https://ahmedabousoliman8-eng.github.io/data-tools/zatca-qr-generator/) | A valid QR on every Saudi invoice |
+| [Egypt E-Invoice Checker](https://ahmedabousoliman8-eng.github.io/data-tools/egypt-e-invoice-checker/) | Fix the invoice before the Tax Authority rejects it |
+| [Egypt Bank Statement Analyzer](https://ahmedabousoliman8-eng.github.io/data-tools/egypt-bank-statement-analyzer/) | See where the money went this month |
+| [Bank Reconciliation](https://ahmedabousoliman8-eng.github.io/data-tools/bank-reconciliation/) | Close the month without the manual matching |
+| [Bulk IBAN Checker](https://ahmedabousoliman8-eng.github.io/data-tools/gulf-iban-validator/) | Find the wrong IBAN before the bank does |
+| [SEPA XML Generator](https://ahmedabousoliman8-eng.github.io/data-tools/sepa-xml-generator/) | Pay everyone with one file |
+
+## Arabic data
+
+| Tool | What it does |
+|---|---|
+| [Arabic PDF to Excel](https://ahmedabousoliman8-eng.github.io/data-tools/arabic-pdf-to-excel/) | Arabic PDF in, working Excel out |
+| [Arabic Data Cleaner](https://ahmedabousoliman8-eng.github.io/data-tools/arabic-data-cleaner/) | One customer, one row |
+| [Arabic Tafqeet](https://ahmedabousoliman8-eng.github.io/data-tools/arabic-tafqeet/) | Write the amount in words, correctly |
+| [Arabic Domain Finder](https://ahmedabousoliman8-eng.github.io/data-tools/arabic-domain-finder/) | Your Arabic name, as a domain you can buy |
+
+## Security and compliance
+
+| Tool | What it does |
+|---|---|
+| [SSL Certificate Monitor](https://ahmedabousoliman8-eng.github.io/data-tools/ssl-certificate-monitor/) | No more surprise certificate expiries |
+| [EU CRA Vulnerability Check](https://ahmedabousoliman8-eng.github.io/data-tools/eu-cra-vulnerability-check/) | Which parts of your product are under attack? |
+| [Newly Registered Domains](https://ahmedabousoliman8-eng.github.io/data-tools/newly-registered-domains/) | See new domains the day they appear |
+| [US Tariff Refund Recovery](https://ahmedabousoliman8-eng.github.io/data-tools/us-tariff-refund-recovery/) | Find the duties you can claim back |
+
+## More
+
+- [All Apify tools](https://apify.com/imaginal_shrine)
+- [Ahmed Abousoliman on LinkedIn](https://www.linkedin.com/in/ahmed-abousoliman/)
