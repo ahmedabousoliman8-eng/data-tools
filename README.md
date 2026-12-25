@@ -11,6 +11,12 @@ Each tool has its own site with a sample result and the price. For example, you 
 
 [![Data tools home page](preview.png)](https://ahmedabousoliman8-eng.github.io/data-tools/)
 
+## Watch the 55-second video
+
+<a href="https://ahmedabousoliman8-eng.github.io/data-tools/media/intro.mp4"><img src="media/intro.jpg" alt="Video: Carrier Fraud Check, Truck Insurance Leads and ZATCA Invoice Checker" width="320"></a>
+
+Click the picture to play it. The records in the video are samples.
+
 ## Check a company or carrier
 
 | Tool | What it does |

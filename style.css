@@ -31,3 +31,5 @@ footer{padding:28px max(5vw,16px);font-size:15px;border-top:1px solid #dfe3e4}fo
 @media(max-width:860px){.split,.three,.calc .in{grid-template-columns:minmax(0,1fr)}.hero{min-height:0}.obj{margin:0 10px 10px 0;box-shadow:10px 10px 0 var(--b)}}
 @media(max-width:600px){.obj table{font-size:13px}.obj th,.obj td{padding:10px 8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.intro .in{display:grid;grid-template-columns:1fr minmax(0,360px);gap:48px;align-items:center}.intro video{width:100%;height:auto;aspect-ratio:4/5;background:#0f1923;border-radius:12px;display:block}@media(max-width:760px){.intro .in{grid-template-columns:1fr;gap:24px}}
