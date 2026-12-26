@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>PDF Rewind: see what a PDF said before it was changed</title>
+<meta name="description" content="Open a PDF and see its earlier versions: the old amount, the old account number, the removed page. Runs in your browser, the file is not uploaded.">
+<link rel="canonical" href="https://ahmedabousoliman8-eng.github.io/data-tools/pdf-rewind/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ahmedabousoliman8-eng.github.io/data-tools/pdf-rewind/">
+<meta property="og:title" content="PDF Rewind: see what a PDF said before it was changed">
+<meta property="og:description" content="The old amount, the old account number, the removed page. Runs in your browser, the file is not uploaded.">
+<meta property="og:image" content="https://ahmedabousoliman8-eng.github.io/data-tools/pdf-rewind/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 3 12l8 7zM21 5l-8 7 8 7z"/></svg>PDF Rewind</a><button id="again" class="quiet" hidden>Open another PDF</button></header>
+<main>
+<section id="start">
+  <h1>See what a PDF said <span class="was">before</span> it was <span class="is">changed</span></h1>
+  <p class="lead">Many programs save an edit on top of the old text and leave the old text inside the file. Open a PDF and wind it back.</p>
+  <label id="drop" class="drop"><input id="file" type="file" accept="application/pdf,.pdf"><strong>Choose a PDF</strong><span>or drop it here</span></label>
+  <p id="problem" class="problem" role="alert" hidden></p>
+  <p class="try"><button id="sample" class="link">Try it with a sample invoice</button></p>
+  <p class="safe">The file stays on your device. This page has no upload.</p>
+</section>
+<section id="wait" hidden aria-live="polite"><p id="waitText">Reading the file…</p><progress id="bar"></progress></section>
+<section id="result" hidden>
+  <div class="top"><p id="name" class="name"></p><h2 id="verdict"></h2><p id="explain" class="lead"></p></div>
+  <div id="rewind" class="rewind">
+    <div class="paper"><div class="stage"><canvas id="sheet"></canvas><div id="marks"></div></div>
+      <div class="pager"><button id="prev" class="quiet" aria-label="Previous page">←</button><span id="pageNo"></span><button id="next" class="quiet" aria-label="Next page">→</button></div></div>
+    <div class="side">
+      <div id="tape" class="tape"><label for="when">Version</label><input id="when" type="range" min="0" step="1"><div class="ends"><span>First</span><span>As received</span></div><p id="stamp"></p><button id="saveOld" class="quiet"></button></div>
+      <h3 id="listTitle"></h3><ol id="changes"></ol>
+    </div>
+  </div>
+  <div class="tells"><h3>What this file tells everyone who has it</h3><div id="tells"></div></div>
+</section>
+<section class="notes">
+  <div><h3>What a result means</h3><p>A change is not proof of fraud. Signing, commenting and filling in a form also add a version. Ask the sender about it.</p></div>
+  <div><h3>When there is nothing to rewind</h3><p>If a file was exported or printed to PDF again, the older text is gone. One version does not prove that a file is original.</p></div>
+  <div><h3>Before you send your own PDF</h3><p>Open it here first. To drop old versions, print it to a new PDF and check the new file here.</p></div>
+</section>
+</main>
+<footer>Made by Ahmed Abousoliman, <a href="https://ahmedabousoliman8-eng.github.io/data-tools/">Fursan Checks</a>. Uses <a href="vendor/LICENSE">PDF.js</a> by Mozilla.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
