@@ -33,3 +33,7 @@ footer{padding:28px max(5vw,16px);font-size:15px;border-top:1px solid #dfe3e4}fo
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .intro .in{display:grid;grid-template-columns:1fr minmax(0,360px);gap:48px;align-items:center}.intro video{width:100%;height:auto;aspect-ratio:4/5;background:#0f1923;border-radius:12px;display:block}@media(max-width:760px){.intro .in{grid-template-columns:1fr;gap:24px}}
+
+.try h2{font-size:clamp(30px,3.6vw,48px)}.try label{display:block;font-weight:600;margin:22px 0 6px}.try textarea,.try input,.try select{width:100%;font:inherit;color:inherit;background:#fff;padding:12px 16px;border:2px solid #15181a;border-radius:10px;min-height:54px}.try textarea{font-variant-numeric:tabular-nums}.try .go{border:0;font:inherit;font-weight:700;cursor:pointer;margin:18px 0 26px}.try .go:disabled{opacity:.5;cursor:default}.try .row{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-bottom:26px}.try .obj{overflow-x:auto}.try .chq p{border:0;padding:0}.try .chq p:first-child{margin-top:0}
+@media(max-width:600px){.try .row{grid-template-columns:1fr}.try .obj th,.try .obj td{overflow-wrap:break-word}}
+.try #more{margin-top:34px}.try .obj{margin-bottom:24px}@media(max-width:600px){#res tr:first-child{display:none}#res tr{display:block;padding:12px 14px;border-bottom:1px solid #e3e6e7}#res td{display:block;border:0;padding:2px 0;font-size:15px}#res td:first-child{font-weight:600}}
