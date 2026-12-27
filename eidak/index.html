@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob:; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex"><meta name="description" content="Fill in a PDF form by voice or with a screen reader, and hear what matters before you sign. Arabic, English, Georgian."><title>إيدك | Eidak</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><p class="brand" id="brand">إيدك</p><p id="where" class="where"></p><select id="lang" aria-label="Language / اللغة"></select></header>
+<main id="main"></main>
+<p id="live" class="sr" role="status" aria-live="polite"></p>
+<noscript>الصفحة دي محتاجة JavaScript عشان تشتغل. This page needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

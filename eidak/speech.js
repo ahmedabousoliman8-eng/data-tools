@@ -1,0 +1,20 @@
+// What was said -> a command, or text that fits the field. No page code here.
+import { plain } from './core.js';
+const say = (s) => plain(s).replace(/[.،,؟?!]+/g, ' ').replace(/\s+/g, ' ').trim();
+const CMD = {
+    repeat: /^(عيد|اعد|عيدها|عيد تاني|قول تاني|كرر|مره تانيه|اسمع تاني|repeat|again|say again|say that again|repeat that|გაიმეორე|გაიმეორეთ|თავიდან|კიდევ ერთხელ)$/, back: /^(ارجع|رجوع|اللي قبلها|اللي قبله|السابق|back|go back|previous|უკან|წინა|დაბრუნდი|დაბრუნდით)$/, skip: /^(سيبها|سيبها فاضيه|فاضيه|عديها|تخطي|عدي|skip|skip it|leave it empty|leave empty|empty|გამოტოვე|გამოტოვეთ|გამოტოვება|ცარიელი|ცარიელი დატოვე|ცარიელი დატოვეთ)$/,
+    stop: /^(وقف|اسكت|كفايه|خلاص وقف|stop|stop listening|quiet|pause|გაჩერდი|გაჩერდით|შეჩერდი|შეჩერდით|სტოპ|საკმარისია)$/, next: /^(كمل|كملي|ابدا|يلا|اللي بعدها|التالي|فهمت|تمام فهمت|تمام|ماشي|next|go on|continue|start|i understand|understood|ok|okay|დაწყება|დაიწყე|დავიწყოთ|გავიგე|შემდეგი|გააგრძელე|გააგრძელეთ|გავაგრძელოთ|კარგი)$/, save: /^(نزل|نزل الملف|نزله|حمل|حمل الملف|احفظ|احفظه|download|download it|download the file|save|save it|ჩამოტვირთე|ჩამოტვირთეთ|ჩამოტვირთვა|ფაილის ჩამოტვირთვა|შეინახე|შეინახეთ)$/, speak: /^(هقولها|هقوله|عايز اقولها|اقولها|i will say it|i ll say it|let me say it|say it|ვიტყვი|თვითონ ვიტყვი|მე ვიტყვი)$/ };
+export const command = (t) => { const s = say(t).replace(/['’]/g, ' '); return Object.keys(CMD).find((k) => CMD[k].test(s)) ?? null; };
+/** true / false / null when it is not clear. */
+export function yesNo(t) { const s = say(t); if (/^(لا|لاا|لاء|لا مش موافق|مش موافق|غلط|لا غلط|مش صح|غيرها|غيره|no|nope|no thanks|wrong|incorrect|not right|change it|i do not agree|i disagree|არა|არ არის|არასწორია|არ არის სწორი|არ ვეთანხმები|შეცვალე|შეცვალეთ)$/.test(s)) return false; if (/^(ايوه|ايوا|اه|نعم|صح|صح كده|ايوه صح|موافق|موافقه|اكيد|تمام|yes|yeah|yep|yes it is|yes i do|right|correct|that is right|i agree|agree|ok|okay|კი|დიახ|ხო|ჰო|სწორია|კი სწორია|დიახ სწორია|სწორი|ვეთანხმები|თანახმა ვარ|კარგი)$/.test(s)) return true; return null; }
+const NUM = { صفر: 0, زيرو: 0, واحد: 1, اتنين: 2, اثنين: 2, تلاته: 3, ثلاثه: 3, اربعه: 4, خمسه: 5, سته: 6, سبعه: 7, تمانيه: 8, تمنيه: 8, ثمانيه: 8, تسعه: 9, zero: 0, oh: 0, o: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ნული: 0, ერთი: 1, ორი: 2, სამი: 3, ოთხი: 4, ხუთი: 5, ექვსი: 6, შვიდი: 7, რვა: 8, ცხრა: 9 };
+const ORD = { الاول: 1, الاولي: 1, التاني: 2, التانيه: 2, التالت: 3, التالته: 3, الرابع: 4, الخامس: 5, first: 1, second: 2, third: 3, fourth: 4, fifth: 5, პირველი: 1, მეორე: 2, მესამე: 3, მეოთხე: 4, მეხუთე: 5 };
+/** Which option was meant: by its words or by its number. Only one possible answer counts. */
+export function pick(t, labels) { const s = say(t), L = labels.map(say); let i = L.indexOf(s); if (i >= 0) return i; const near = L.flatMap((l, k) => (l && s && (` ${s} `.includes(` ${l} `) || s.length > 2 && ` ${l} `.includes(` ${s} `)) ? [k] : [])); if (near.length === 1) return near[0]; const w = s.replace(/^(رقم|اختيار|number|option|the|ვარიანტი|ნომერი)\s+/, '').replace(/\s+one$/, ''); const n = /^\d+$/.test(w) ? Number(w) : ORD[w] ?? NUM[w]; return n >= 1 && n <= labels.length ? n - 1 : -1; }
+/** Digits said one by one and spelled addresses, only in fields that ask for them. */
+export function fit(label, t) {
+    const l = plain(label), s = String(t).trim();
+    if (/رقم|موبايل|محمول|تليفون|هاتف|phone|mobile|number|iban|\bid\b|zip|postal|ნომერ|ტელეფონ|მობილურ/.test(l)) { const w = say(s).split(' ').map((x) => (x in NUM ? String(NUM[x]) : x)); if (w.every((x) => /^[+\d-]+$/.test(x) || x === 'plus' || x === 'زائد' || x === 'زايد')) return w.map((x) => (/^(plus|زائد|زايد)$/.test(x) ? '+' : x.replace(/-/g, ''))).join(''); }
+    if (/بريد|ايميل|e-?mail|ელ.?\s?ფოსტ/.test(l)) return plain(s).replace(/\s*(\bat\b|(?<=\s|^)ات(?=\s|$)|علامه ات|(?<=\s|^)(ეთ|ქუჩუნა)(?=\s|$))\s*/g, '@').replace(/\s*(\bdot\b|(?<=\s|^)(دوت|نقطه|წერტილი)(?=\s|$))\s*/g, '.').replace(/\s*(underscore|اندرسكور)\s*/g, '_').replace(/\s+/g, '').replace(/[.]+$/, '');
+    return s.replace(/[.]$/, '');
+}
