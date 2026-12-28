@@ -20,6 +20,7 @@ They run in the browser, and your file stays on your device. Arabic and English.
 | [Daqqa](https://ahmedabousoliman8-eng.github.io/data-tools/daqqa/) | For people who can neither see nor hear: read, fill in and sign a PDF by vibration and taps (Android phone, or a game controller on a computer) |
 | [Ghamza](https://ahmedabousoliman8-eng.github.io/data-tools/ghamza/) | Fill in and sign a PDF with a blink, an eyebrow, the head, the eyes or one button |
 | [Sobaak](https://ahmedabousoliman8-eng.github.io/data-tools/sobaak/) | For blind people: move a finger over a printed paper and hear the words, and get led to the signature line |
+| [Shahid](https://ahmedabousoliman8-eng.github.io/data-tools/shahid/) | Hear the lines of a contract that matter, answer questions about them, and get a receipt inside the PDF of what you understood |
 | [Eidak](https://ahmedabousoliman8-eng.github.io/data-tools/eidak/) | For blind people: fill in a PDF form by voice and hear what matters before signing |
 | [Sallehha](https://ahmedabousoliman8-eng.github.io/data-tools/sallehha/) | Make a PDF readable for screen readers, scans included |
 
