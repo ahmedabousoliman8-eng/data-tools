@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://cdn.jsdelivr.net; form-action 'none'; base-uri 'none'">
+<meta name="description" content="Fill in and sign a PDF with a blink, an eyebrow, the head, the eyes or one button. For people who cannot use their hands or voice. An ordinary camera is enough."><title>امضي بعينك | Ghamza</title><link rel="stylesheet" href="style.css"><link rel="icon" href="icon.svg">
+</head>
+<body>
+<header><p class="brand" id="brand">امضي بعينك</p><select id="lang" aria-label="Language / اللغة"></select></header>
+<main id="main"></main>
+<div id="cam" hidden><video id="video" muted playsinline></video><div id="meter"></div></div><button type="button" id="stop" aria-label="Stop / خروج">✕</button>
+<i id="dot" hidden></i><p id="sleep" role="status"></p><p id="live" class="sr" role="status" aria-live="polite"></p>
+<noscript>الصفحة دي محتاجة JavaScript. This page needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

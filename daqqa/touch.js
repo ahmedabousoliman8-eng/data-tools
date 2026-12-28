@@ -1,0 +1,11 @@
+// Fingers on the glass -> taps, swipes, holds. The whole screen is one surface, so nothing has to be found by sight.
+export function touch(area, on) {
+    const f = new Map(); let most = 0, t0 = 0, from = null, moved = false, holdT, dashT, drag = false;
+    const mid = () => { const a = [...f.values()]; return [a.reduce((s, p) => s + p.x, 0) / a.length, a.reduce((s, p) => s + p.y, 0) / a.length]; };
+    const down = (e) => { e.preventDefault(); try { area.setPointerCapture(e.pointerId); } catch { /* made-up events */ } f.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); if (f.size === 1) { most = 1; t0 = performance.now(); moved = false; drag = on.down?.(e) === 'drag'; clearTimeout(dashT); if (!drag && on.border) dashT = setTimeout(() => { if (f.size === 1 && most === 1 && !moved) on.crossed?.(); }, on.border()); } most = Math.max(most, f.size); from = mid(); clearTimeout(holdT); if (most >= 2) { clearTimeout(dashT); holdT = setTimeout(() => { if (!moved && f.size === most) { on.hold?.(most); most = 0; } }, 800); } };
+    const move = (e) => { const p = f.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; if (drag) return on.drag?.(e); if (Math.hypot(p.x - p.x0, p.y - p.y0) > 28) { moved = true; clearTimeout(dashT); } };
+    const up = (e) => { const p = f.get(e.pointerId); if (!p) return; clearTimeout(holdT); clearTimeout(dashT); const [x, y] = [e.clientX - p.x0, e.clientY - p.y0]; f.delete(e.pointerId); if (drag && most < 2) return on.lift?.(e); if (f.size || !most) return; const n = most; most = 0; if (!moved) return n === 1 ? on.press?.(performance.now() - t0) : on.tap?.(n); if (Math.max(Math.abs(x), Math.abs(y)) < 45) return; on.swipe?.(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up', n); };
+    const lost = (e) => { f.delete(e.pointerId); clearTimeout(dashT); clearTimeout(holdT); most = 0; };
+    area.addEventListener('pointerdown', down); area.addEventListener('pointermove', move); area.addEventListener('pointerup', up); area.addEventListener('pointercancel', lost); area.addEventListener('contextmenu', (e) => e.preventDefault());
+    return { count: () => f.size, points: () => [...f.values()] };
+}

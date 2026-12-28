@@ -11,6 +11,18 @@ Each tool has its own site with a sample result and the price. For example, you 
 
 [![Data tools home page](preview.png)](https://ahmedabousoliman8-eng.github.io/data-tools/)
 
+## Free: PDF tools for people with disabilities
+
+They run in the browser, and your file stays on your device. Arabic and English. First versions: people who need them have not tested them yet, so please [tell me what breaks](https://github.com/ahmedabousoliman8-eng/data-tools/issues).
+
+| Tool | What it does |
+|---|---|
+| [Daqqa](https://ahmedabousoliman8-eng.github.io/data-tools/daqqa/) | For people who can neither see nor hear: read, fill in and sign a PDF by vibration and taps (Android phone, or a game controller on a computer) |
+| [Ghamza](https://ahmedabousoliman8-eng.github.io/data-tools/ghamza/) | Fill in and sign a PDF with a blink, an eyebrow, the head, the eyes or one button |
+| [Sobaak](https://ahmedabousoliman8-eng.github.io/data-tools/sobaak/) | For blind people: move a finger over a printed paper and hear the words, and get led to the signature line |
+| [Eidak](https://ahmedabousoliman8-eng.github.io/data-tools/eidak/) | For blind people: fill in a PDF form by voice and hear what matters before signing |
+| [Sallehha](https://ahmedabousoliman8-eng.github.io/data-tools/sallehha/) | Make a PDF readable for screen readers, scans included |
+
 ## Watch the 55-second video
 
 <a href="https://ahmedabousoliman8-eng.github.io/data-tools/media/intro.mp4"><img src="media/intro.jpg" alt="Video: Carrier Fraud Check, Truck Insurance Leads and ZATCA Invoice Checker" width="320"></a>

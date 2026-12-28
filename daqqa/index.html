@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://cdn.jsdelivr.net; form-action 'self'; base-uri 'none'">
+<meta name="description" content="Read, fill in and sign a PDF by touch alone. For people who can neither see nor hear. Morse or braille beats, on an Android phone or with a game controller."><meta name="theme-color" content="#101418"><title>بيدق | Daqqa</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg">
+</head>
+<body>
+<header><p class="brand" id="brand">بيدق</p><select id="lang" aria-label="Language / اللغة"></select></header>
+<main id="main"></main>
+<section id="hand" hidden aria-label="Touch surface"><div id="lamp"></div><p id="mode"></p><p id="big" dir="auto"></p><p id="sub" dir="auto"></p><canvas id="ink" hidden></canvas><div id="cell" hidden><i></i><i></i><i></i><i></i><i></i><i></i></div><button type="button" id="leave"></button></section>
+<p id="live" class="sr" role="status" aria-live="polite"></p>
+<noscript>الصفحة دي محتاجة JavaScript. This page needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
