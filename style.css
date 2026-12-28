@@ -1,6 +1,6 @@
 *{box-sizing:border-box;min-width:0}html{color-scheme:light;scroll-behavior:smooth}
 body{margin:0;font:17px/1.55 Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;color:#15181a;background:#fff;overflow-x:clip}
-.verify{--g:#6b1526;--t:#fff5ee;--a:#ffb59a;--b:#2a060d}.leads{--g:#0a43c9;--t:#fff;--a:#ffe04a;--b:#071a4a}
+.access{--g:#4a1458;--t:#fdf6ff;--a:#ffd27a;--b:#1f0626}.verify{--g:#6b1526;--t:#fff5ee;--a:#ffb59a;--b:#2a060d}.leads{--g:#0a43c9;--t:#fff;--a:#ffe04a;--b:#071a4a}
 .tenders{--g:#00463c;--t:#f4fff0;--a:#d3f28f;--b:#00231e}.finance{--g:#ffc629;--t:#1b1400;--a:#fff;--b:#1b1400}
 .arabic{--g:#c03510;--t:#fff8f0;--a:#ffd9a3;--b:#3b0d02}.security{--g:#0c566e;--t:#f2fbff;--a:#ffc2dd;--b:#04222c}
 h1,h2,h3,.big{font-family:"Inter Tight",Inter,"IBM Plex Sans Arabic",sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}

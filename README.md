@@ -1,6 +1,6 @@
 # Paste a list. Get the answer.
 
-33 ready data tools on one page: **[open the site](https://ahmedabousoliman8-eng.github.io/data-tools/)**
+39 ready tools on one page: **[open the site](https://ahmedabousoliman8-eng.github.io/data-tools/)**
 
 Each tool has its own site with a sample result and the price. For example, you can:
 
