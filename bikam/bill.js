@@ -11,6 +11,13 @@ export function rowsOf(layer) {
     const AR = /[\u0621-\u064a]/, words = rows.flatMap((r) => r.words), page = words.filter((w) => AR.test(w.t)).length * 2 > words.filter((w) => /\p{L}/u.test(w.t)).length;
     return rows.map((r) => { const rtl = page && (r.words.some((w) => AR.test(w.t)) || !r.words.some((w) => /\p{L}/u.test(w.t))); return r.words.sort((a, b) => (rtl ? b.x0 - a.x0 : a.x0 - b.x0)).map((w) => w.t.replace(/[\u200e\u200f\u202a-\u202e]/g, '')).join(' '); });
 }
+/** The writing in pieces for the voice: the lines of a sentence come together, a short line ends one, and no piece is long, since browsers cut long speech off. */
+export function sentences(layer, most = 170) {
+    const out = []; for (const p of layer.paras) { const rows = rowsOf({ paras: [p] }).filter((r) => /[\p{L}\p{N}]/u.test(r)).map((r) => (r.includes('«') ? r : r.replace(/([\u0621-\u064a])»(?=\s|$)/g, '$1،'))).map(alef) /* the Arabic comma is often read as a closing quote */, wide = Math.max(...rows.map((r) => r.length)); let t = ''; for (const r of rows) { t = /\p{L}-$/u.test(t) ? t.slice(0, -1) + r : t ? `${t} ${r}` : r; if (r.length < wide * .72 || /[:]$/.test(r)) { out.push(t); t = ''; } } if (t) out.push(t); }
+    return out.flatMap((t) => { const cut = []; let now = ''; for (const s of t.split(/(?<=[.!?؟؛;])\s+/)) for (const w of s.length > most ? s.split(/(?<=[,،])\s+|\s+/) : [s]) { if (now && now.length + w.length > most) { cut.push(now); now = ''; } now = now ? `${now} ${w}` : w; } if (now) cut.push(now); return cut; });
+}
+/** In thick titles the letter alef is read as the digit ١, alone and before the rest of its word. Only where that is plain; a real number stays. */
+const alef = (r) => (!/[٠٢-٩]/.test(r) && /(^|\s)١ (?=ل[\u0621-\u064a]{2})/.test(r) ? r.replace(/(^|\s)١ (?=[\u0621-\u064a])/g, '$1ا') : r);
 const money = (t, cur) => { const n = parseNumber(plain(t).replace(/[^\d.,]/g, ''), cur); return n && !n.alt ? n.value : n?.value ?? null; };
 /** One row -> { name, count, unit, sum } or null. "1 water 1", "Pepsi x2 2.50 5.00", "1 بيبسي 2.50" */
 export function itemOf(row, cur, bare = false) {

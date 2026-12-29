@@ -1,6 +1,6 @@
 // Reads one camera picture on the device. Nothing is sent anywhere.
 import { pick, isPin, parseNumber } from './amount.js';
-import { openPhoto, readAny } from '../sallehha/photo.js'; import { layerOf } from '../sallehha/ocr.js'; import { rowsOf, readBill } from './bill.js';
+import { openPhoto, readAny } from '../sallehha/photo.js'; import { layerOf } from '../sallehha/ocr.js'; import { rowsOf, readBill, sentences } from './bill.js';
 const here = (p) => new URL(p, import.meta.url).href, MODEL = { en: 'eng', digits: 'eng', ar: 'ara', ka: 'kat+eng' }, workers = {};
 /** One reader for each language of paper; the card machine uses the English one. */
 export function ready(lang = 'en') {
@@ -52,9 +52,9 @@ function tipOf(all, g, st, box) {
 
 const each = (data) => (data.blocks ?? []).flatMap((b) => (b.paragraphs ?? []).flatMap((p) => (p.lines ?? []).flatMap((l) => l.words ?? []))), over = (a0, a1, b0, b1) => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));
 /** Letters from the first reader, numbers from the second, matched by their place on the paper. */
-function better(first, second) {
+function better(first, second, strict) {
     const nums = each(second).filter((w) => w.confidence > 45 && /^[^\p{L}\d]{0,2}\d[\d.,:/-]*[^\p{L}\d]{0,2}$/u.test(w.text.trim())); const mid = (b) => (b.y0 + b.y1) / 2;
-    for (const w of each(first)) { const t = w.text.trim(); if (/[٠-٩]/.test(t) || (/\p{L}{3}/u.test(t) && w.confidence > 50)) continue; const a = w.bbox, n = nums.find((q) => over(a.x0, a.x1, q.bbox.x0, q.bbox.x1) > Math.min(a.x1 - a.x0, q.bbox.x1 - q.bbox.x0) * .6 && Math.abs(mid(a) - mid(q.bbox)) < (q.bbox.y1 - q.bbox.y0) * .7); if (!n) continue; if (n.used) { w.text = ''; continue; } n.used = true; w.text = n.text; w.confidence = n.confidence; w.bbox = n.bbox; }
+    for (const w of each(first)) { const t = w.text.trim(); if (/[٠-٩]/.test(t) || (/\p{L}{3}/u.test(t) && w.confidence > 50)) continue; const a = w.bbox, n = nums.find((q) => over(a.x0, a.x1, q.bbox.x0, q.bbox.x1) > Math.min(a.x1 - a.x0, q.bbox.x1 - q.bbox.x0) * .6 && Math.abs(mid(a) - mid(q.bbox)) < (q.bbox.y1 - q.bbox.y0) * .7); if (!n) continue; if (strict && !(/\d/.test(t) && !/\p{L}/u.test(t)) && (n.text.replace(/\D/g, '').length < 2 || n.confidence < 80)) continue; /* in a letter a small word must not become a number */ if (n.used) { w.text = ''; continue; } n.used = true; w.text = n.text; w.confidence = n.confidence; w.bbox = n.bbox; }
     return first;
 }
 /** A paper bill: lays the sheet flat, reads it, and makes sense of the rows. */
@@ -65,4 +65,17 @@ export async function paper(src, lang) {
     /* The prices do not make the total: look again in other sizes. Without that proof a total counts only when two readings give the same one. */
     const all = [first]; for (const W of [1480, 1100, 1800]) { const p = ph.draw(W, layer.turn ?? 0), one = result(layerOf(await read(drawn(p)), p.width, p.height)); if (one.bill.sum === true) return { ...one, sure: true }; all.push(one); }
     const same = (a) => all.filter((b) => b.bill.total === a.bill.total).length, best = all.filter((a) => a.bill.total !== null).sort((a, b) => same(b) - same(a) || b.bill.items.length - a.bill.items.length)[0] ?? first; return { ...best, sure: best.bill.total !== null && same(best) >= 3 };
+}
+
+/** Any written page: a letter, a message, a notice. Tries the language of the person first, others when that one does not fit. -> { parts, lang, confidence, words, out }. out: some writing touches the edge of the picture. */
+export async function letter(src, langs) {
+    const d = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, src.width, src.height), ph = openPhoto({ data: d.data, width: d.width, height: d.height }); let best = null;
+    /* One quick look tells whether the page is in English: the wrong reader takes long to give up. */
+    if (langs[0] !== 'en') try { const q = ph.draw(1240, 0), c = put({ w: q.width, h: q.height, d: q.g }), look1 = async (l) => { const x = await ready(l); await x.setParameters({ classify_enable_learning: '0', tessedit_pageseg_mode: '3' }); return layerOf((await x.recognize(c, {}, { blocks: true })).data, q.width, q.height).confidence; }; const a = await look1(langs[0]); if (a < 75 && await look1('en') > Math.max(75, a + 10)) langs = ['en', ...langs.filter((l) => l !== 'en')]; } catch { /* the full reading decides */ }
+    for (const lang of langs) {
+        let w, digits; try { w = await ready(lang); digits = lang === 'ar' ? await ready('digits') : null; } catch { continue; /* not here yet and no internet */ } for (const x of [w, digits]) await x?.setParameters({ classify_enable_learning: '0', tessedit_pageseg_mode: '3', preserve_interword_spaces: '0' });
+        const run = async (x, c) => (await x.recognize(c, {}, { blocks: true })).data, read = async (c) => { if (!digits) return run(w, c); const [a, b] = await Promise.all([run(w, c), run(digits, c)]); return better(a, b, true); };
+        const layer = await readAny(async (W) => { const c = cut(src, 0, 0, src.width, src.height, W / src.width); return { image: c, width: c.width, height: c.height }; }, ph, async (q) => put({ w: q.width, h: q.height, d: q.g }), read); const one = { lang, confidence: layer.confidence, words: layer.words, layer, worth: layer.confidence * Math.min(1, layer.words / 6) }; if (!best || one.worth > best.worth) best = one; if (best.worth >= 72) break;
+    }
+    if (!best) throw Error('no reader'); const { layer } = best, edge = layer.paras.flatMap((q) => q.lines).filter((l) => !ph.changed && (l.box[0] < layer.width * .008 || l.box[2] > layer.width * .992)).length; return { lang: best.lang, confidence: best.confidence, words: best.words, out: edge >= 2, parts: sentences(layer) };
 }
