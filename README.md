@@ -17,7 +17,7 @@ They run in the browser, and your file stays on your device. Arabic and English.
 
 | Tool | What it does |
 |---|---|
-| [Bikam](https://ahmedabousoliman8-eng.github.io/data-tools/bikam/) | For blind people: hear the amount on a card machine before paying, and hear what is on a paper bill: each item, its price and the total. Trial version, in Arabic, English and Georgian |
+| [Bikam](https://ahmedabousoliman8-eng.github.io/data-tools/bikam/) | For blind people: hear the amount on a card machine before paying, and hear what is on a paper bill: each item, its price and the total. No buttons needed: touch anywhere and talk. Trial version, in Arabic, English and Georgian |
 | [Daqqa](https://ahmedabousoliman8-eng.github.io/data-tools/daqqa/) | For people who can neither see nor hear: read, fill in and sign a PDF by vibration and taps (Android phone, or a game controller on a computer) |
 | [Ghamza](https://ahmedabousoliman8-eng.github.io/data-tools/ghamza/) | Fill in and sign a PDF with a blink, an eyebrow, the head, the eyes or one button |
 | [Sobaak](https://ahmedabousoliman8-eng.github.io/data-tools/sobaak/) | For blind people: move a finger over a printed paper and hear the words, and get led to the signature line |
