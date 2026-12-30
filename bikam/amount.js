@@ -22,20 +22,51 @@ export function parseNumber(text, currency) {
 // ---------- what the person heard ----------
 const W = {
     en: { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: -100, thousand: -1000 },
-    ar: { صفر: 0, واحد: 1, واحده: 1, اتنين: 2, اثنين: 2, اثنان: 2, تلاته: 3, ثلاثه: 3, تلات: 3, ثلاث: 3, اربعه: 4, اربع: 4, خمسه: 5, خمس: 5, سته: 6, ست: 6, سبعه: 7, سبع: 7, تمانيه: 8, ثمانيه: 8, تمن: 8, ثمان: 8, تسعه: 9, تسع: 9, عشره: 10, عشر: 10, حداشر: 11, اتناشر: 12, تلتاشر: 13, اربعتاشر: 14, خمستاشر: 15, ستاشر: 16, سبعتاشر: 17, تمنتاشر: 18, تسعتاشر: 19, عشرين: 20, عشرون: 20, تلاتين: 30, ثلاثين: 30, اربعين: 40, خمسين: 50, ستين: 60, سبعين: 70, تمانين: 80, ثمانين: 80, تسعين: 90, ميه: 100, مايه: 100, ميتين: 200, متين: 200, ميتان: 200, اربعماءه: 400, تلاتميه: 300, اربعميه: 400, ميت: 100, مايتين: 200, تلتميه: 300, ثلاثمايه: 300, تلتمايه: 300, ربعميه: 400, اربعمايه: 400, ربعمايه: 400, خمسميه: 500, خمسمايه: 500, ستميه: 600, ستمايه: 600, سبعميه: 700, سبعمايه: 700, تمنميه: 800, ثمانمايه: 800, تمنمايه: 800, تسعميه: 900, تسعمايه: 900, الف: -1000, الاف: -1000, تلاف: -1000, الفين: 2000 },
+    ar: { صفر: 0, واحد: 1, واحده: 1, اتنين: 2, اثنين: 2, اثنان: 2, تلاته: 3, ثلاثه: 3, تلات: 3, ثلاث: 3, اربعه: 4, اربع: 4, خمسه: 5, خمس: 5, سته: 6, ست: 6, سبعه: 7, سبع: 7, تمانيه: 8, ثمانيه: 8, تمن: 8, ثمان: 8, تسعه: 9, تسع: 9, عشره: 10, عشر: 10, حداشر: 11, اتناشر: 12, تلتاشر: 13, اربعتاشر: 14, خمستاشر: 15, ستاشر: 16, سبعتاشر: 17, تمنتاشر: 18, تسعتاشر: 19, عشرين: 20, عشرون: 20, تلاتين: 30, ثلاثين: 30, اربعين: 40, خمسين: 50, ستين: 60, سبعين: 70, تمانين: 80, ثمانين: 80, تسعين: 90, ميه: 100, مايه: 100, ميتين: 200, متين: 200, ميتان: 200, اربعماءه: 400, تلاتميه: 300, ثلاثميه: 300, ثمانميه: 800, ثمانيميه: 800, اربعميه: 400, ميت: 100, مايتين: 200, تلتميه: 300, ثلاثمايه: 300, تلتمايه: 300, ربعميه: 400, اربعمايه: 400, ربعمايه: 400, خمسميه: 500, خمسمايه: 500, ستميه: 600, ستمايه: 600, سبعميه: 700, سبعمايه: 700, تمنميه: 800, ثمانمايه: 800, تمنمايه: 800, تسعميه: 900, تسعمايه: 900, الف: -1000, الاف: -1000, تلاف: -1000, الفين: 2000 },
 };
 const arabic = (s) => s.replace(/[\u064b-\u0652ـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ىئ]/g, 'ي').replace(/ؤ/g, 'و');
 const KA = { ნულ: 0, ერთ: 1, ორ: 2, სამ: 3, ოთხ: 4, ხუთ: 5, ექვს: 6, შვიდ: 7, რვა: 8, ცხრა: 9, ათ: 10, თერთმეტ: 11, თორმეტ: 12, ცამეტ: 13, თოთხმეტ: 14, თხუთმეტ: 15, თექვსმეტ: 16, ჩვიდმეტ: 17, თვრამეტ: 18, ცხრამეტ: 19 }, KA20 = { ოც: 20, ორმოც: 40, სამოც: 60, ოთხმოც: 80 }, KA100 = { ას: 100, ორას: 200, სამას: 300, ოთხას: 400, ხუთას: 500, ექვსას: 600, შვიდას: 700, რვაას: 800, ცხრაას: 900 };
+/** Number words in the order they were said -> a whole number, or null. Each place (thousands, hundreds, tens, ones) may come once: "two fifty" can be 250 or 2.50, so it is not guessed. */
+function compose(list, strict) {
+    let total = 0, thousand = false, hund = null, ten = null, unit = null, any = false; const rest = () => (hund ?? 0) + (ten ?? 0) + (unit ?? 0), low = () => ten !== null || unit !== null;
+    for (const { v, and } of list) {
+        if (any && !thousand && hund === null && ten === null && unit === 0) return null; /* nothing follows a zero */
+        if (v === -1000) { if (thousand) return null; total = (hund !== null || low() ? rest() : 1) * 1000; thousand = true; hund = ten = unit = null; }
+        else if (v === 2000) { if (thousand || hund !== null || low()) return null; total = 2000; thousand = true; }
+        else if (v === -100) { if (hund !== null) return null; hund = (low() ? rest() : 1) * 100; ten = unit = null; }
+        else if (v === 100 && unit > 2 && ten === null && hund === null && !and) { hund = unit * 100; unit = null; } /* "ست ميه" */
+        else if (v >= 100) { if (hund !== null || low()) return null; hund = v; }
+        else if (v >= 10) { if (ten !== null || (unit !== null && (strict || !and || v < 20 || !unit))) return null; ten = v; }
+        else { if (unit !== null || (ten !== null && (ten < 20 || !v)) || (!v && any)) return null; unit = v; }
+        any = true;
+    }
+    return any ? total + rest() : null;
+}
 /** Georgian number words: two hundred fifty is said as "two hundred, twice twenty and ten". */
-function georgian(s) { let total = 0, part = 0, any = false, half = 0; for (const word of s.split(/\s+/)) { if (/^(ლარი|ლარ|თეთრი|და|არის)$/.test(word)) continue; if (/^(ნახევარი|ნახევარ)$/.test(word)) { half = 500; continue; } const w = word.replace(/ი$/, ''); if (w === 'ათას') { total += (part || 1) * 1000; part = 0; any = true; continue; } let v = KA[w] ?? KA100[w] ?? KA20[w]; if (v === undefined) { const m = w.match(/^(ოც|ორმოც|სამოც|ოთხმოც)და(.+)$/); v = m && KA[m[2]] !== undefined ? KA20[m[1]] + KA[m[2]] : undefined; } if (v === undefined) return null; part += v; any = true; } return any ? (total + part) * 1000 + half : null; }
-/** "250", "١٢٥٫٥٠", "two hundred and fifty", "ميتين وخمسين جنيه ونص" -> thousandths, or null. */
+function georgian(s) {
+    const list = []; let half = 0; for (const word of s.split(/\s+/)) { if (/^(ლარი|ლარ|და|არის)$/.test(word)) continue; if (/^(ნახევარი|ნახევარ)$/.test(word)) { half = 500; continue; } const w = word.replace(/ი$/, ''); if (w === 'ათას') { list.push({ v: -1000 }); continue; } let v = KA[w] ?? KA100[w] ?? KA20[w]; if (v === undefined) { const m = w.match(/^(ოც|ორმოც|სამოც|ოთხმოც)და(.+)$/); v = m && KA[m[2]] !== undefined ? KA20[m[1]] + KA[m[2]] : undefined; } if (v === undefined) return null; list.push({ v }); }
+    let total = 0, thousand = false, hund = null, part = null; for (const { v } of list) { if (v === -1000) { if (thousand) return null; total = (hund !== null || part !== null ? (hund ?? 0) + (part ?? 0) : 1) * 1000; thousand = true; hund = part = null; } else if (v >= 100) { if (hund !== null) return null; if (part !== null) { if (v !== 100 || part < 2 || part > 9) return null; hund = part * 100; part = null; } else hund = v; } else { if (part !== null) return null; part = v; } }
+    return list.length ? (total + (hund ?? 0) + (part ?? 0)) * 1000 + half : null;
+}
+const MAIN = /(?:^|\s)(?:dollars?|pounds?|euros?|lari|bucks?|egp|جنيه|جنيهات|دولار|يورو|لاري|ريال|درهم|ლარი)(?=\s|$)/, SMALL = /\s(?:cents?|pence|tetri|قرش|قروش|سنت|تيتري|თეთრი)$/, POINT = /\s(?:point|dot|فاصله|نقطه|მთელი)\s/;
+const SKIPS = /^(and|a|they|said|it|is|its|was|قالوا|قالولي|قالي|قال|المبلغ|مبلغ|حوالي|egp|pounds?|dollars?|bucks?|euros?|lari|جنيه|جنيهات|لاري|ريال|درهم|دولار|يورو|بس|only)$/;
+const wordOf = (w) => W.en[w] ?? W.ar[w] ?? (w.startsWith('و') ? W.ar[w.slice(1)] : undefined);
+/** "250", "١٢٥٫٥٠", "two hundred and fifty", "ميتين وخمسين جنيه ونص" -> thousandths, or null when it can mean more than one amount. */
 export function heard(text) {
-    const s = arabic(latin(String(text ?? '')).toLowerCase()).trim(); if (!s) return null;
-    const nums = s.match(/\d[\d.,]*/g)?.map((x) => x.replace(/[.,]+$/, '')); if (nums?.length) { if (nums.length > 2) return null; const a = parseNumber(nums[0]) ?? (/^\d+[.,]\d$/.test(nums[0]) ? { value: Math.round(Number(nums[0].replace(',', '.')) * 1000) } : null); if (!a || a.alt) return a?.alt ? a.value : null; if (nums.length === 1) return a.value + (/(ونص|ونصف|and a half)/.test(s) && a.value % 1000 === 0 ? 500 : 0); return /^\d{1,2}$/.test(nums[1]) && a.value % 1000 === 0 && !/^\s*[-/x*]\s*$/.test(s.slice(s.indexOf(nums[0]) + nums[0].length, s.lastIndexOf(nums[1]))) ? a.value + Number(nums[1]) * 10 : null; }
+    const s = arabic(latin(String(text ?? '')).toLowerCase()).replace(/\s+/g, ' ').trim(); if (!s) return null;
+    /* "twelve dollars and fifty cents": the small coins are a part of one, never a whole amount */
+    if (SMALL.test(s)) { const body = s.replace(SMALL, ''), m = body.match(MAIN), left = m ? body.slice(0, m.index).trim() : '', right = (m ? body.slice(m.index + m[0].length) : body).trim(), c = heard(right), a = m ? heard(left) : 0; return c === null || a === null || c % 1000 || a % 1000 || (m && c >= 100000) ? null : a + c / 100; }
+    const nums = s.match(/\d[\d.,]*/g)?.map((x) => x.replace(/[.,]+$/, '')); if (nums?.length) {
+        const m = s.match(/(\d[\d.,]*)\s*(thousand|k|hundred|الف|الاف|تلاف|ميه|مايه)(?=\s|$)(.*)$/); /* "5 thousand" is not 5 */
+        if (m) { if (/\d/.test(s.slice(0, m.index))) return null; const n = parseNumber(m[1]) ?? (/^\d+[.,]\d$/.test(m[1]) ? { value: Math.round(Number(m[1].replace(',', '.')) * 1000) } : null), by = /^(hundred|ميه|مايه)$/.test(m[2]) ? 100 : 1000, more = m[3].trim().replace(/^and /, '').replace(/^و(?=\d)/, ''); if (!n || n.alt) return null; if (/^(ونص|ونصف|(a )?half)$/.test(more)) return null; const tail = more && !more.split(' ').every((w) => SKIPS.test(w)) ? heard(more) : 0; return tail === null || tail >= by * 1000 ? null : n.value * by + tail; }
+        if (s.split(/[\s-]+/).some((w) => wordOf(w) !== undefined)) return null; /* digits and words together: not guessed */
+        if (nums.length > 2) return null; const a = parseNumber(nums[0]) ?? (/^\d+[.,]\d$/.test(nums[0]) ? { value: Math.round(Number(nums[0].replace(',', '.')) * 1000) } : null); if (!a || a.alt) return a?.alt ? a.value : null; if (nums.length === 1) return a.value + (/(ونص|ونصف|and a half)/.test(s) && a.value % 1000 === 0 ? 500 : 0); return /^\d{1,2}$/.test(nums[1]) && a.value % 1000 === 0 && !/^\s*[-/x*]\s*$/.test(s.slice(s.indexOf(nums[0]) + nums[0].length, s.lastIndexOf(nums[1]))) ? a.value + Number(nums[1]) * 10 : null;
+    }
+    const p = s.match(POINT); if (p) { const a = heard(s.slice(0, p.index)), ws = s.slice(p.index + p[0].length).split(' ').filter((w) => !SKIPS.test(w)), ds = ws.map(wordOf); if (a === null || a % 1000 || !ds.length || ds.length > 2 || ds.some((d) => d === undefined || d < 0)) return null; if (ds.every((d) => d < 10)) return a + (ds.length === 1 ? ds[0] * 100 : ds[0] * 100 + ds[1] * 10); const f = heard(ws.join(' ')); return f === null || f >= 100000 ? null : a + f / 100; }
     if (/[ა-ჰ]/.test(s)) return georgian(s);
-    let total = 0, part = 0, any = false, half = 0; const words = s.replace(/-/g, ' ').split(/\s+/);
-    for (let w of words) { if (/^(ونص|ونصف|half)$/.test(w)) { half = 500; continue; } if (w === 'وربع') { half = 250; continue; } let v = W.en[w] ?? W.ar[w]; if (v === undefined && w.startsWith('و')) v = W.ar[w.slice(1)]; if (v === undefined) { if (/^(and|a|they|said|it|is|its|was|قالوا|قالولي|قالي|قال|المبلغ|مبلغ|حوالي|egp|pounds?|dollars?|euros?|lari|جنيه|جنيهات|لاري|ريال|درهم|دولار|يورو|بس|only)$/.test(w)) continue; return null; } any = true; if (v === -100) part = (part || 1) * 100; else if (v === -1000) { total += (part || 1) * 1000; part = 0; } else part += v; }
-    return any || half ? (total + part) * 1000 + half : null;
+    let half = 0; const list = []; for (const w of s.replace(/-/g, ' ').split(/\s+/)) { if (/^(ونص|ونصف|half)$/.test(w)) { half = 500; continue; } if (w === 'وربع') { half = 250; continue; } const v = wordOf(w); if (v === undefined) { if (SKIPS.test(w)) continue; return null; } if (half) return null; list.push({ v, and: W.en[w] === undefined && W.ar[w] === undefined }); }
+    if (!list.length) return half || null; const last = list.at(-1).v; if (half && (last < 0 || last >= 100)) return null; /* "الف ونص" is 1500 to some and 1000.50 to others */
+    const n = compose(list, /[a-z]/.test(s)); return n === null ? null : n * 1000 + half;
 }
 
 // ---------- what the machine shows ----------
