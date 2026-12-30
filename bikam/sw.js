@@ -1,5 +1,5 @@
 // After the first visit the tool works without the internet. Pages: newest first. Reader and language files: the kept copy first.
-const BOX = 'bikam-12', BIG = 'bikamdata-1' /* the large files stay through an update */, HEAVY = /\/(lib\/tess|model|voice)\/|\/lib\/pdf\./;
+const BOX = 'bikam-13', BIG = 'bikamdata-1' /* the large files stay through an update */, HEAVY = /\/(lib\/tess|model|voice)\/|\/lib\/pdf\./;
 const FILES = ['./', 'app.js', 'see.js', 'speech.js', 'natural.js', 'natural-worker.js', 'tashkeel.js', 'amount.js', 'bill.js', 'style.css', 'icon.svg', 'app.webmanifest', '../daqqa/voice.js', '../sallehha/photo.js', '../sallehha/ocr.js', '../sallehha/lib/tess/tesseract.esm.min.js', '../sallehha/lib/tess/worker.min.js'];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(BOX).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))); });
 self.addEventListener('activate', (e) => e.waitUntil((async () => { const big = await caches.open(BIG); for (const n of await caches.keys()) { if (!n.startsWith('bikam-') || n === BOX) continue; const old = await caches.open(n); for (const q of await old.keys()) if (HEAVY.test(q.url) && !await big.match(q)) await big.put(q, await old.match(q)); await caches.delete(n); } })().then(() => self.clients.claim())));
