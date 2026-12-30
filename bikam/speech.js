@@ -26,7 +26,7 @@ const pause = (t) => t.replace(/([\u0621-\u064a\u0651]+)([\u064b-\u0650])(?=\s*(
 const formalAr = (t, m) => pause(vowels(m, t.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660)).replace(/[\u0621-\u0652]+/g, mend)).replace(/(?<!\d)(0\d+|\d{7,})(?!\d)/g, (d) => ` ${digits(d)} `);
 /** Words as they are written -> words the engine says well. A letter gets the vowels and case endings of written Arabic; what Bikam itself says stays Egyptian. */
 export function forVoice(t, lang, formal, m) {
-    if (lang !== 'ar') return t; if (formal && m) return formalAr(t, m);
+    if (lang !== 'ar') return t; if (formal === 'written') return pause(t); if (formal && m) return formalAr(t, m);
     return t.split(/(?<=[.!?؟،:؛])\s/).map((s) => { const ws = s.match(/[\u0621-\u0652]+/g) ?? [], odd = ws.filter((w) => word(w) === w && !/[\u064b-\u0652]/.test(w) && w.length > 1); let known = null; if (m && odd.length) { const full = vowels(m, s).replace(/[\u0621-\u0652]+/g, mend).match(/[\u0621-\u0652]+/g) ?? []; known = new Map(); ws.forEach((w, i) => { if (odd.includes(w) && full.length === ws.length) known.set(w, full[i].replace(END, '')); }); }
         return s.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660).replace(/٫/g, '.').replace(/على بعد/g, 'على بُعْد').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/(\d+)([.](\d+))?/g, (x, a, b, c) => ` ${numAr(a, b, c)} `).replace(/[\u0621-\u0652]+/g, (w) => known?.get(w) ?? word(w)).replace(/ة(?=[^\u0621-\u0652]|$)/g, 'ه').replace(/بـ\s+/g, 'بِ '); }).join(' ');
 }

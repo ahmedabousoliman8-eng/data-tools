@@ -74,6 +74,8 @@ export async function paper(src, lang) {
     const same = (a) => all.filter((b) => b.bill.total === a.bill.total).length, best = all.filter((a) => a.bill.total !== null).sort((a, b) => same(b) - same(a) || b.bill.items.length - a.bill.items.length)[0] ?? first; return { ...best, sure: best.bill.total !== null && same(best) >= 3 };
 }
 
+/** One quick look at an Arabic page, about a second. The words come out rough: enough to know a page of the Quran, not enough to read a letter. */
+export async function glance(src, mode = '3') { const w = await ready('ar'), c = cut(src, 0, 0, src.width, src.height, 1800 / src.width); await w.setParameters({ classify_enable_learning: '0', tessedit_pageseg_mode: mode, preserve_interword_spaces: '0' }); return (await w.recognize(c)).data.text; }
 /** Any written page: a letter, a message, a notice. Tries the language of the person first, others when that one does not fit. -> { parts, lang, confidence, words, out }. out: some writing touches the edge of the picture. */
 export async function letter(src, langs) {
     const d = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, src.width, src.height), ph = openPhoto({ data: d.data, width: d.width, height: d.height }); let best = null;
