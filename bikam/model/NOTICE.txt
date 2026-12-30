@@ -1,1 +1,3 @@
 eng, ara and kat are language files of the Tesseract OCR project (https://github.com/tesseract-ocr), Apache License 2.0.
+quran.json: Uthmani text of the Quran, tafsir.json: al-Tafsir al-Muyassar, both from QUL (https://qul.tarteel.ai).
+words-1.json, words-2.json: words and definitions from Arabic WordNet 4 by Salah Abdo (https://github.com/Salah-Sal/arabic-wordnet-v4), CC BY 4.0, derived from Open English WordNet and Princeton WordNet. Changed: single words only, two meanings at most.
