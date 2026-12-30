@@ -14,6 +14,15 @@ let worker = null, ids = 0, wasmSent = false; const wait = new Map(), open = {};
 const call = (m, move = []) => new Promise((ok, no) => { if (!worker) { worker = new Worker(new URL('./natural-worker.js', import.meta.url), { type: 'module' }); worker.onmessage = ({ data: d }) => { const w = wait.get(d.id); wait.delete(d.id); if (d.error) w?.no(Error(d.error)); else w?.ok(d); }; worker.onerror = (e) => { for (const w of wait.values()) w.no(Error(e.message ?? 'worker')); wait.clear(); worker = null; wasmSent = false; for (const k of Object.keys(open)) delete open[k]; }; } const id = ++ids; wait.set(id, { ok, no }); worker.postMessage({ ...m, id }, move); });
 /** Opens a voice that is already here; null when it is not. */
 export const openVoice = (l) => (open[l] ??= (async () => { if (!await kept(l)) { delete open[l]; return null; } const b = await box(), c = await (await b.match(conf(l))).json(), m = await (await b.match(model(l).url)).arrayBuffer(), wasm = wasmSent ? null : await (await b.match(WASM.url)).arrayBuffer(); wasmSent = true; await call({ lang: l, model: m, wasm }, wasm ? [m, wasm] : [m]); return c; })().catch((e) => { delete open[l]; throw e; }));
+/** May the voice come by itself? Not on mobile data, nor where the person saves data; there a button asks first. */
+export const freely = () => { const c = navigator.connection, phone = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 2 && /Mac/.test(navigator.platform)); return navigator.onLine && !c?.saveData && c?.type !== 'cellular' && (!phone || c?.type === 'wifi' || c?.type === 'ethernet'); };
+/** Languages whose voice was removed or could not come: not tried again by itself. */
+export const refused = new Set(); const coming = {}; export const progressOf = (l) => coming[l]?.p ?? null;
+/** Brings a voice once, whoever asks for it. */
+export const bringVoice = (l) => { if (!coming[l]) { const me = coming[l] = { p: 0 }; me.job = getVoice(l, (p) => { me.p = p; dispatchEvent(new Event('bikamprogress')); }).finally(() => { delete coming[l]; }); me.job.catch(() => { refused.add(l); }); } return coming[l].job; };
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Error('too slow')), ms))]);
+/** The natural voice, waited for as long as it takes to come or to open; null only when it is neither here nor on its way. */
+export async function voiceSoon(l) { if (!possible(l)) return null; if (!coming[l] && !refused.has(l) && freely() && !await kept(l)) bringVoice(l); if (coming[l]) await within(coming[l].job, 240000).catch(() => {}); return await kept(l) ? within(openVoice(l), 90000) : null; }
 const STOPS = { '؟': '?', '،': ',', '؛': ';' };
 /** One sentence -> sound. ipa: gives the sounds of a piece of text. */
 export async function speakPiece(l, c, text, ipa) {
