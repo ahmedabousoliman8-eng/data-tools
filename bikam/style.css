@@ -13,3 +13,5 @@ input.sum{font:inherit;font-size:2rem;font-weight:800;text-align:center;width:10
 
 .help{margin:1rem 0}.help summary{cursor:pointer;font-weight:700;padding:.8rem 0;min-height:2.75rem}.help li{margin:.4rem 0}.help h3{margin:.8rem 0 .2rem}
 .quran{font-size:1.5rem;line-height:2.3}.quran .now{background:var(--warnbg);border-radius:.4rem}input.word{font:inherit;font-size:1.4rem;width:100%;min-height:3.6rem;padding:.3rem .8rem;border:3px solid var(--main);border-radius:.7rem;background:var(--bg);color:var(--ink)}
+
+.sheet { display: block; width: 100%; height: auto; margin: 12px 0; border: 1px solid #0003; border-radius: 8px; background: #fff; }

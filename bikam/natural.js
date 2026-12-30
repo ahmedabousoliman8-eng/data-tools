@@ -29,5 +29,5 @@ const STOPS = { '؟': '?', '،': ',', '؛': ';' };
 /** One sentence -> sound. ipa: gives the sounds of a piece of text. */
 export async function speakPiece(l, c, text, ipa) {
     const ph = []; for (const m of text.matchAll(/([^.!?؟،,:;؛]+|[.](?=\d))([.!?؟،,:;؛]*)/g)) { const s = ipa(m[1]).replace(/_/g, '').trim().replace(/\n+/g, ' '); if (s) ph.push(...`${s}${STOPS[m[2][0]] ?? m[2][0] ?? ''} `.normalize('NFD')); } if (!ph.length) return null; ph.pop();
-    const map = c.phoneme_id_map, list = [...map['^'], ...map._]; for (const p of ph) if (map[p]) list.push(...map[p], ...map._); list.push(...map.$); const i = c.inference; return { pcm: (await within(call({ lang: l, ids: list, scales: [i.noise_scale, i.length_scale * 1.05, i.noise_w] }), 45000).catch((e) => { broken.add(l); throw e; })).pcm, hz: c.audio.sample_rate };
+    const map = c.phoneme_id_map, list = [...map['^'], ...map._]; for (const p of ph) if (map[p]) list.push(...map[p], ...map._); list.push(...map.$); const i = c.inference; return { pcm: (await within(call({ lang: l, ids: list, scales: [i.noise_scale, i.length_scale * (l === 'ar' ? .85 : 1.05), i.noise_w] }), 45000).catch((e) => { broken.add(l); throw e; })).pcm, hz: c.audio.sample_rate };
 }
