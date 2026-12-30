@@ -1,6 +1,6 @@
 // After the first visit the tool works without the internet. Pages: newest first. Reader and language files: the kept copy first.
-const BOX = 'bikam-7', HEAVY = /\/(lib\/tess|model)\//;
-const FILES = ['./', 'app.js', 'see.js', 'amount.js', 'bill.js', 'style.css', 'icon.svg', 'app.webmanifest', '../daqqa/voice.js', '../sallehha/photo.js', '../sallehha/ocr.js', '../sallehha/lib/tess/tesseract.esm.min.js', '../sallehha/lib/tess/worker.min.js'];
+const BOX = 'bikam-8', HEAVY = /\/(lib\/tess|model|voice)\//;
+const FILES = ['./', 'app.js', 'see.js', 'speech.js', 'amount.js', 'bill.js', 'style.css', 'icon.svg', 'app.webmanifest', '../daqqa/voice.js', '../sallehha/photo.js', '../sallehha/ocr.js', '../sallehha/lib/tess/tesseract.esm.min.js', '../sallehha/lib/tess/worker.min.js'];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(BOX).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('bikam-') && n !== BOX).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => { const q = e.request; if (q.method !== 'GET' || new URL(q.url).origin !== location.origin) return; const net = async () => { const r = await fetch(q); if (r.ok) { const c = await caches.open(BOX); await c.put(q, r.clone()); } return r; }; const kept = async () => (await caches.open(BOX)).match(q, { ignoreSearch: true }); e.respondWith(HEAVY.test(q.url) ? kept().then((r) => r ?? net()) : net().catch(async (x) => { const r = await kept(); if (r) return r; throw x; })); });
