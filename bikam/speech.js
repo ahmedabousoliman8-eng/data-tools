@@ -1,6 +1,6 @@
 // A voice that Bikam brings along, for a device without an Arabic, Georgian or English voice. It is made on the device; no words are sent.
 // Vowels: tashkeel.js. The engine is eSpeak NG (GPL-3.0, see voice/COPYING). It sounds like a machine; a voice of the device always goes first.
-import { bringVowels, vowels } from './tashkeel.js';
+import { bringVowels, vowels } from './tashkeel.js'; import { openVoice, speakPiece } from './natural.js';
 const URLS = ['./voice/espeak-ng.js', './voice/espeak-ng.data'].map((p) => new URL(p, import.meta.url).href); let engine = null, now = null;
 /** Brings the engine, once. */
 export const bring = () => (engine ??= (async () => { const make = (await import(URLS[0])).default, m = await make({ locateFile: () => URLS[1] }), w = new m.eSpeakNGWorker(); return { w, hz: w.get_samplerate() }; })().catch((e) => { engine = null; throw e; }));
@@ -32,10 +32,18 @@ export function forVoice(t, lang, formal, m) {
 }
 /** The engine swallows a doubled y: "مِيَّه" is given as "مِيْيَه". */
 export const clearY = (t) => t.replace(/ي(?:\u0651([\u064b-\u0650])|([\u064b-\u0650])\u0651)/g, (x, a, b) => `يْي${a ?? b}`);
-export const stopVoice = () => { const n = now; now = null; try { n?.src.stop(); } catch { /* over */ } n?.done(); };
+export const stopVoice = () => { const n = now; now = null; try { n?.src?.stop(); } catch { /* over */ } n?.done(); };
 /** Says it; ends when the words are over or were stopped. ctx: an AudioContext that a touch has opened. */
 export async function sayIt(text, lang, ctx, cut, formal) {
     const { w, hz } = await bring(), m = lang === 'ar' ? await Promise.race([bringVowels(), new Promise((r) => setTimeout(r, 6000))]).catch(() => null) : null; if (cut) stopVoice(); else await now?.over; if (ctx.state === 'suspended') await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 400))]);
+    const own = lang === 'en' ? null : await Promise.race([openVoice(lang), new Promise((r) => setTimeout(() => r(null), 9000))]).catch((e) => { console.error(e); return null; });
+    if (own) try { return await natural(clearY(forVoice(text, lang, formal, m)), lang, ctx, own, w); } catch (e) { console.error(e); }
     w.set_voice(lang === 'en' ? 'en-us' : lang); w.set_rate(lang === 'ar' ? 135 : 150); const parts = []; w.synthesize(clearY(forVoice(text, lang, formal, m)), (a) => { if (a?.length) parts.push(Int16Array.from(a)); return false; }); const n = parts.reduce((a, p) => a + p.length, 0); if (!n) throw Error('no sound');
     const buf = ctx.createBuffer(1, n, hz), f = buf.getChannelData(0); let i = 0; for (const p of parts) for (const v of p) f[i++] = v / 32768; const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); let done; const over = new Promise((r) => { done = r; }), me = { src, done, over }; now = me; src.onended = () => { if (now === me) now = null; done(); }; setTimeout(done, n / hz * 1000 + 1500); src.start(); return over;
+}
+/** The natural voice: sentence by sentence, the next one is made while this one is heard. */
+async function natural(text, lang, ctx, conf, w) {
+    const ipa = (t) => { w.set_voice(lang); return w.synthesize_ipa(t).ipa; }, list = text.split(/(?<=[.!?؟])\s+(?!\d)|(?<=[،,:؛])\s+(?=.{90})/).map((x) => x.trim()).filter((x) => /[\p{L}\p{N}]/u.test(x)); let end; const me = { src: null, dead: false, over: new Promise((r) => { end = r; }) }; me.done = () => { me.dead = true; end(); }; now = me;
+    const make = (i) => (i < list.length && !me.dead ? speakPiece(lang, conf, list[i], ipa) : Promise.resolve(null)); let next = make(0), said = false;
+    try { for (let i = 0; i < list.length && !me.dead; i++) { const p = await next; next = make(i + 1); next.catch(() => {}); if (me.dead) break; if (!p) continue; const b = ctx.createBuffer(1, p.pcm.length, p.hz); b.getChannelData(0).set(p.pcm); await Promise.race([me.over, new Promise((r) => { const src = ctx.createBufferSource(); me.src = src; src.buffer = b; src.connect(ctx.destination); src.onended = r; setTimeout(r, b.duration * 1000 + 1500); src.start(); said = true; })]); } } catch (e) { if (!said) { if (now === me) now = null; throw e; } } if (now === me) now = null; end();
 }
