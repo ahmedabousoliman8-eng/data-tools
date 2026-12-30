@@ -1,5 +1,5 @@
 // After the first visit the tool works without the internet. Pages: newest first. Reader and language files: the kept copy first.
-const BOX = 'bikam-3', HEAVY = /\/(lib\/tess|model)\//;
+const BOX = 'bikam-4', HEAVY = /\/(lib\/tess|model)\//;
 const FILES = ['./', 'app.js', 'see.js', 'amount.js', 'bill.js', 'style.css', 'icon.svg', 'app.webmanifest', '../daqqa/voice.js', '../sallehha/photo.js', '../sallehha/ocr.js', '../sallehha/lib/tess/tesseract.esm.min.js', '../sallehha/lib/tess/worker.min.js'];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(BOX).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('bikam-') && n !== BOX).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
