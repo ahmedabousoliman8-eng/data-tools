@@ -1,6 +1,6 @@
 // A voice that Bikam brings along, for a device without an Arabic, Georgian or English voice. It is made on the device; no words are sent.
 // Vowels: tashkeel.js. The engine is eSpeak NG (GPL-3.0, see voice/COPYING). It sounds like a machine; a voice of the device always goes first.
-import { bringVowels, vowels } from './tashkeel.js'; import { voiceSoon, speakPiece } from './natural.js';
+import { flow, hamza, verseNo, counted } from './flow.js'; import { bringVowels, vowels } from './tashkeel.js'; import { voiceSoon, speakPiece } from './natural.js';
 const URLS = ['./voice/espeak-ng.js', './voice/espeak-ng.data'].map((p) => new URL(p, import.meta.url).href); let engine = null, now = null;
 /** Brings the engine, once. */
 export const bring = () => (engine ??= (async () => { const make = (await import(URLS[0])).default, m = await make({ locateFile: () => URLS[1] }), w = new m.eSpeakNGWorker(); return { w, hz: w.get_samplerate() }; })().catch((e) => { engine = null; throw e; }));
@@ -24,11 +24,28 @@ const mend = (w) => { const k = STEMS.get(bare(w)); if (!k) return w; const e = 
 /** At a stop the last vowel is not said: "في المدرسةِ." is said "في المدرسه". */
 const pause = (t) => t.replace(/([\u0621-\u064a\u0651]+)([\u064b-\u0650])(?=\s*(?:[.,،؛:!?؟«»()\n-]|$))/g, (m, a, v) => (v === '\u064b' && a.endsWith('ء') ? `${a}َا` : a)).replace(/\u064bا(?=\s*(?:[.,،؛:!?؟«»()\n-]|$))/g, '\u064eا').replace(/ة(?=\s*(?:[.,،؛:!?؟«»()\n-]|$))/g, 'ه');
 const formalAr = (t, m) => pause(vowels(m, t.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660)).replace(/[\u0621-\u0652]+/g, mend)).replace(/(?<!\d)(0\d+|\d{7,})(?!\d)/g, (d) => ` ${digits(d)} `);
+/** A writer often leaves some letters without a vowel: only those are filled in; what is written stays. */
+const pairs = (x) => [...x.matchAll(/([^\u064b-\u0652])([\u064b-\u0652]*)/g)].map((k) => [k[1], k[2]]);
+/** Words of poems and lessons that the model gets wrong; used only where they agree with what is written. */
+const KNOWN = new Map(`الْأَكَمُ وَالْأَكَمُ الشِّيَمُ الْحَكَمُ وَالْحَكَمُ سَرَّكُمُ تَظُنَّنَّ قَلْبَاهُ مَدَّهُ شَحْمُهُ الْمُتَنَبِّي مَكِّيَّةٌ الْمَكَارِمُ الْكِرَامِ الْعَزَائِمُ الْعَظَائِمُ رِجْلٌ وَالْقِرْطَاسُ سِرْتُ مَجْلِسُنَا صَاحِبِهَا وَاللِّمَمُ تَعْرِفُنِي الْعِتَابِ`.split(' ').map((w) => [bare(w), w]));
+const agrees = (a, b) => a.length === b.length && a.every(([, v], i) => [...v].every((x) => b[i][1].includes(x)));
+/** w: as written. f: as the model says it. led: a word like "من" stands before it. */
+const fillWord = (w, f, led) => {
+    const a = pairs(w), long = /\u064fو$/.test(w) && KNOWN.get(bare(w).slice(0, -1)), k = KNOWN.get(bare(w)) ?? (long ? `${long}و` : null); if (k && agrees(a, pairs(k))) return k; if (!/[\u064b-\u0652]/.test(w)) return mend(f); const b = pairs(f); if (a.length !== b.length) return w;
+    return a.map(([c, v], i) => { const before = a[i - 1]?.[1] ?? '', next = a[i + 1], own = b[i][1].match(/[\u064b-\u0650]/)?.[0] ?? '';
+        const near = !next ? '' : next[0] === 'ا' && !next[1] ? '\u064e' : next[0] === 'ه' && next[1] === '\u0650' ? '\u0650' : next[0] === 'ه' && next[1] === '\u064f' && own === '\u0650' ? '\u064e' : '';
+        if (v === '\u0651') return c + v + (near || (!next && led ? '\u0650' : '') || own || '\u064e');
+        if (v || /[اآى]/.test(c) || (c === 'و' && /\u064f/.test(before)) || (c === 'ي' && /\u0650/.test(before)) || (c === 'ل' && a[i - 1]?.[0] === 'ا' && /\u0651/.test(next?.[1] ?? '')) || (/[وي]/.test(c) && !next)) return c + v;
+        if (c === 'ه' && !next && /[\u064e\u064f]/.test(before)) return `${c}\u064f`; return near && !(/[لي]/.test(c) && next[0] === 'ه') ? c + near : c + b[i][1]; }).join('');
+};
+const fill = (t, m) => { t = t.replace(/اً/g, '\u064bا').replace(/لاّ/g, 'ل\u0651ا').replace(/وا حرّ(?= )/g, 'وَا حَرَّ').replace(/(?<![\u0621-\u0652])يس(?![\u0621-\u0652])/g, 'يَاسِينْ').replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660).replace(/(?<!\d)(0\d+|\d{7,})(?!\d)/g, (d) => ` ${digits(d)} `); if (!m) return t; const W = /[\u0621-\u0652]+/g, full = vowels(m, t).match(W) ?? []; if (full.length !== (t.match(W) ?? []).length) return t; let i = 0, last = ''; return t.replace(W, (w) => { const r = fillWord(w, full[i++], /^(?:من|في|عن|على|إلى)$/.test(last)); last = /^مَ/.test(w) ? '' : bare(w); return r; }); };
+/** The end of half a verse: its vowel is heard, and it is long, as the metre needs: "سَقَمُ" is said "سَقَمُو". */
+export const chant = (h) => h.replace(/[\s.،؛:]+$/, '').replace(/(?<=[\u0621-\u064a]\u0651?)([\u064e-\u0650])(\u0651?)$/, (x, v, s) => `${s}${v}${{ '\u064e': 'ا', '\u064f': 'و', '\u0650': 'ي' }[v]}`);
 /** Words as they are written -> words the engine says well. A letter gets the vowels and case endings of written Arabic; what Bikam itself says stays Egyptian. */
 export function forVoice(t, lang, formal, m) {
-    if (lang !== 'ar') return t; if (formal === 'written') return pause(t); if (formal && m) return formalAr(t, m);
-    return t.split(/(?<=[.!?؟،:؛])\s/).map((s) => { const ws = s.match(/[\u0621-\u0652]+/g) ?? [], odd = ws.filter((w) => word(w) === w && !/[\u064b-\u0652]/.test(w) && w.length > 1); let known = null; if (m && odd.length) { const full = vowels(m, s).replace(/[\u0621-\u0652]+/g, mend).match(/[\u0621-\u0652]+/g) ?? []; known = new Map(); ws.forEach((w, i) => { if (odd.includes(w) && full.length === ws.length) known.set(w, full[i].replace(END, '')); }); }
-        return s.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660).replace(/٫/g, '.').replace(/على بعد/g, 'على بُعْد').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/(\d+)([.](\d+))?/g, (x, a, b, c) => ` ${numAr(a, b, c)} `).replace(/[\u0621-\u0652]+/g, (w) => known?.get(w) ?? word(w)).replace(/ة(?=[^\u0621-\u0652]|$)/g, 'ه').replace(/بـ\s+/g, 'بِ '); }).join(' ');
+    if (lang !== 'ar') return t; t = verseNo(t); if (formal === 'written') return flow(counted(pause(fill(t, m)))); if (formal === 'verse') return flow(counted(fill(t, m))); if (formal && m) return flow(counted(formalAr(t, m)));
+    return hamza(t.split(/(?<=[.!?؟،:؛])\s/).map((s) => { const ws = s.match(/[\u0621-\u0652]+/g) ?? [], odd = ws.filter((w) => word(w) === w && !/[\u064b-\u0652]/.test(w) && w.length > 1); let known = null; if (m && odd.length) { const full = vowels(m, s).replace(/[\u0621-\u0652]+/g, mend).match(/[\u0621-\u0652]+/g) ?? []; known = new Map(); ws.forEach((w, i) => { if (odd.includes(w) && full.length === ws.length) known.set(w, full[i].replace(END, '')); }); }
+        return s.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660).replace(/٫/g, '.').replace(/على بعد/g, 'على بُعْد').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/(\d+)([.](\d+))?/g, (x, a, b, c) => ` ${numAr(a, b, c)} `).replace(/[\u0621-\u0652]+/g, (w) => known?.get(w) ?? word(w)).replace(/ة(?=[^\u0621-\u0652]|$)/g, 'ه').replace(/بـ\s+/g, 'بِ '); }).join(' '));
 }
 /** The engine swallows a doubled y: "مِيَّه" is given as "مِيْيَه". */
 export const clearY = (t) => t.replace(/ي(?:\u0651([\u064b-\u0650])|([\u064b-\u0650])\u0651)/g, (x, a, b) => `يْي${a ?? b}`);
@@ -39,13 +56,13 @@ async function awake(ctx) { if (ctx.state === 'running') return; await Promise.r
 export async function sayIt(text, lang, ctx, cut, formal, alive = () => true) {
     const { w, hz } = await bring(), m = lang === 'ar' ? await Promise.race([bringVowels(), new Promise((r) => setTimeout(r, 6000))]).catch(() => null) : null; if (cut) stopVoice(); else await now?.over; await awake(ctx); if (!alive()) return;
     const own = lang === 'en' ? null : await voiceSoon(lang).catch((e) => { console.error(e); dispatchEvent(new CustomEvent('bikamtrouble', { detail: String(e?.message ?? e).slice(0, 90) })); return null; }); if (!alive()) return; await awake(ctx); if (!alive()) return;
-    if (own) try { return await natural(clearY(forVoice(text, lang, formal, m)), lang, ctx, own, w); } catch (e) { console.error(e); }
-    w.set_voice(lang === 'en' ? 'en-us' : lang); w.set_rate(lang === 'ar' ? 185 : 150); const parts = []; w.synthesize(clearY(forVoice(text, lang, formal, m)), (a) => { if (a?.length) parts.push(Int16Array.from(a)); return false; }); const n = parts.reduce((a, p) => a + p.length, 0); if (!n) throw Error('no sound');
+    if (own) try { return await natural(clearY(forVoice(text, lang, formal, m)), lang, ctx, own, w, formal === 'verse' ? 1.2 : 1); } catch (e) { console.error(e); }
+    w.set_voice(lang === 'en' ? 'en-us' : lang); w.set_rate(lang === 'ar' && formal !== 'verse' ? 185 : 150); const parts = []; w.synthesize(clearY(forVoice(text, lang, formal, m)), (a) => { if (a?.length) parts.push(Int16Array.from(a)); return false; }); const n = parts.reduce((a, p) => a + p.length, 0); if (!n) throw Error('no sound');
     const buf = ctx.createBuffer(1, n, hz), f = buf.getChannelData(0); let i = 0; for (const p of parts) for (const v of p) f[i++] = v / 32768; const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); let done; const over = new Promise((r) => { done = r; }), me = { src, done, over }; now = me; src.onended = () => { if (now === me) now = null; done(); }; setTimeout(done, n / hz * 1000 + 1500); src.start(); return over;
 }
 /** The natural voice: sentence by sentence, the next one is made while this one is heard. */
-async function natural(text, lang, ctx, conf, w) {
+async function natural(text, lang, ctx, conf, w, slow = 1) {
     const ipa = (t) => { w.set_voice(lang); return w.synthesize_ipa(t).ipa; }, list = text.split(/(?<=[.!?؟])\s+(?!\d)|(?<=[،,:؛])\s+(?=.{90})/).map((x) => x.trim()).filter((x) => /[\p{L}\p{N}]/u.test(x)); let end; const me = { src: null, dead: false, over: new Promise((r) => { end = r; }) }; me.done = () => { me.dead = true; end(); }; now = me;
-    const make = (i) => (i < list.length && !me.dead ? speakPiece(lang, conf, list[i], ipa) : Promise.resolve(null)); let next = make(0), said = false;
+    const make = (i) => (i < list.length && !me.dead ? speakPiece(lang, conf, list[i], ipa, slow) : Promise.resolve(null)); let next = make(0), said = false;
     try { for (let i = 0; i < list.length && !me.dead; i++) { const p = await next; next = make(i + 1); next.catch(() => {}); if (me.dead) break; if (!p) continue; const b = ctx.createBuffer(1, p.pcm.length, p.hz); b.getChannelData(0).set(p.pcm); await Promise.race([me.over, new Promise((r) => { const src = ctx.createBufferSource(); me.src = src; src.buffer = b; src.connect(ctx.destination); src.onended = r; setTimeout(r, b.duration * 1000 + 1500); src.start(); said = true; })]); } } catch (e) { if (!said) { if (now === me) now = null; throw e; } } if (now === me) now = null; end();
 }
